@@ -1,0 +1,58 @@
+jenkins:
+  securityRealm:
+    oic:
+      clientId: "${OIDC_CLIENT_ID}"
+      clientSecret: "${OIDC_CLIENT_SECRET}"
+      serverConfiguration:
+        wellKnown:
+          wellKnownOpenIDConfigurationUrl: "https://accounts.google.com/.well-known/openid-configuration"
+          scopesOverride: "openid email profile"
+      userNameField: "email"
+      fullNameFieldName: "name"
+      emailFieldName: "email"
+      disableSslVerification: false
+      logoutFromOpenidProvider: true
+      sendScopesInTokenRequest: true
+      # Google email addresses are case-insensitive — match that behavior
+      userIdStrategy: "caseInsensitive"
+      groupIdStrategy: "caseInsensitive"
+      properties:
+      - escapeHatch:
+          username: "admin"
+          secret: "admin"
+      - "relay"
+
+  authorizationStrategy: "cloudBeesRoleBasedAccessControl"
+
+unclassified:
+  cascAutoControllerProvisioning:
+    provisionControllerOnCreation: true
+    fireAndForget: true
+    initialDelay: 15
+    timeout: 600
+    duration: 60
+
+# ── Credentials — propagated to ALL managed controllers ───────────────────────
+# Only truly shared credentials live here — any controller that scans GitHub
+# or builds the frontend needs these.
+# Environment-specific secrets (GKE kubeconfig etc.) live in the controller bundle.
+credentials:
+  system:
+    domainCredentials:
+    - credentials:
+
+      # GitHub PAT — every controller needs this to scan repos and discover branches
+      - usernamePassword:
+          id: "github-pat-engineering-console"
+          description: "GitHub PAT — blazeupai org read access"
+          username: "${GITHUB_USER}"
+          password: "${GITHUB_PAT}"
+          scope: GLOBAL
+
+      # Firebase frontend build vars — any controller building the frontend image needs this
+      - file:
+          id: "firebase-frontend-env"
+          description: "Firebase env vars for frontend Docker build args"
+          fileName: "firebase-env.env"
+          secretBytes: "${FIREBASE_CONFIG_B64}"
+          scope: GLOBAL

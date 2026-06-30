@@ -1,0 +1,26 @@
+jenkins:
+  numExecutors: 0
+  authorizationStrategy: "cloudBeesRoleBasedAccessControl"
+
+unclassified:
+  location:
+    url: "https://dev1.cbci-terralogic.click/"
+
+cloudbees-pipeline-policies:
+  config:
+    policies: []
+
+# ── Credentials — dev1 only ───────────────────────────────────────────────────
+# GKE kubeconfig is scoped to this controller only — no other controller
+# should be able to deploy to the staging cluster.
+# GitHub PAT and Firebase vars come from OC (propagated — scope: GLOBAL there).
+credentials:
+  system:
+    domainCredentials:
+    - credentials:
+      - file:
+          id: "gcp-gke-kubeconfig-staging"
+          description: "GKE staging cluster kubeconfig — dev1 only"
+          fileName: "kubeconfig"
+          secretBytes: "${GKE_KUBECONFIG_B64}"
+          scope: GLOBAL

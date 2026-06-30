@@ -1,0 +1,12 @@
+apiVersion: "1"
+id: "dev1"
+description: "Dev1 Controller CasC Bundle — engineering-console demo"
+version: "22"
+plugins:
+- "plugins.yaml"
+jcasc:
+- "jenkins.yaml"
+items:
+- "items.yaml"
+rbac:
+- "rbac.yaml"

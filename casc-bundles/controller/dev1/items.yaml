@@ -1,0 +1,68 @@
+removeStrategy:
+  items: "none"
+  rbac: "sync"
+
+items:
+
+  # ── 1. Organization Folder ────────────────────────────────────────────────
+  - kind: "organizationFolder"
+    name: "blazeupai"
+    displayName: "BlazeUp AI — GitHub Org"
+    description: "Auto-discovers repos across the blazeupai org with a Jenkinsfile."
+    navigators:
+    - github:
+        repoOwner: "blazeupai"
+        credentialsId: "github-pat-engineering-console"
+        traits:
+        - gitHubBranchDiscovery:
+            strategyId: 1
+        - gitHubPullRequestDiscovery:
+            strategyId: 1
+        - sourceWildcardFilter:
+            includes: "engineering-console"
+            excludes: ""
+        - headWildcardFilter:
+            includes: "main dev feature/* fix/*"
+            excludes: ""
+    projectFactories:
+    - workflowMultiBranchProjectFactory:
+        scriptPath: "Jenkinsfile"
+    orphanedItemStrategy:
+      defaultOrphanedItemStrategy:
+        pruneDeadBranches: true
+        daysToKeep: 7
+        numToKeep: 5
+
+  # ── 2. Regular Folder + Multibranch ──────────────────────────────────────
+  - kind: "folder"
+    name: "eng-console"
+    displayName: "Engineering Console"
+    description: "Manually defined folder — explicit Multibranch pipeline for eng-console"
+    items:
+      - kind: "multibranch"
+        name: "eng-console-pipeline"
+        displayName: "Engineering Console — Build & Deploy"
+        description: "Nx-aware pipeline: lint → test → Docker build/push → gated GKE deploy"
+        projectFactory:
+          workflowBranchProjectFactory:
+            scriptPath: "Jenkinsfile"
+        sourcesList:
+          - branchSource:
+              source:
+                github:
+                  repoOwner: "blazeupai"
+                  repository: "engineering-console"
+                  credentialsId: "github-pat-engineering-console"
+                  traits:
+                  - gitHubBranchDiscovery:
+                      strategyId: 1
+                  - gitHubPullRequestDiscovery:
+                      strategyId: 1
+                  - headWildcardFilter:
+                      includes: "main dev feature/* fix/*"
+                      excludes: ""
+        orphanedItemStrategy:
+          defaultOrphanedItemStrategy:
+            pruneDeadBranches: true
+            daysToKeep: 7
+            numToKeep: 5

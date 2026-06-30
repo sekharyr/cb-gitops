@@ -1,0 +1,88 @@
+removeStrategy:
+  items: "none"
+  rbac: "sync"
+
+items:
+  - kind: managedController
+    name: "dev1"
+    displayName: "Dev 1 Controller"
+    description: "Development team controller"
+    properties:
+      - configurationAsCode:
+          # Format: base64("connectorId:bundleId") — full string base64-encoded, colon separator
+          # echo -n "gitops-connector:dev1" | base64  →  Z2l0b3BzLWNvbm5lY3RvcjpkZXYx
+          cascBundleServiceBundle: "Z2l0b3BzLWNvbm5lY3RvcjpkZXYx"
+      - healthReporting:
+          enabled: true
+      - envelopeExtension:
+          allowExceptions: false
+    configuration:
+      kubernetes:
+        cpus: 2.0
+        memory: 6144
+        disk: 50
+        domain: dev1
+        clusterEndpointId: default
+        storageClassName: "efs-cloudbees"
+        yaml: |
+          spec:
+            containers:
+            - name: jenkins
+              env:
+              - name: GKE_KUBECONFIG_B64
+                valueFrom:
+                  secretKeyRef:
+                    name: casc-controller-secrets
+                    key: GKE_KUBECONFIG_B64
+
+  - kind: managedController
+    name: "mc2"
+    displayName: "HA"
+    description: "HA"
+    properties:
+      - configurationAsCode:
+          # echo -n "gitops-connector:mc2" | base64  →  Z2l0b3BzLWNvbm5lY3RvcjptYzI=
+          # NOTE: mc2 uses dev1 bundle until casc-bundles/controller/mc2/ is created in gitops repo
+          cascBundleServiceBundle: "Z2l0b3BzLWNvbm5lY3RvcjpkZXYx"
+      - sharedHeaderLabelOptIn:
+          optIn: true
+      - healthReporting:
+          enabled: true
+      - owner:
+          delay: 5
+          owners: ""
+      - envelopeExtension:
+          allowExceptions: false
+      - sharedConfigurationOptOut:
+          optOut: false
+    configuration:
+      kubernetes:
+        cpus: 1.0
+        memory: 3072
+        disk: 50
+        domain: mc2
+        clusterEndpointId: default
+        storageClassName: "efs-cloudbees"
+        replication:
+          config:
+            replicas: 2
+            maxReplicas: 0
+            targetCPUUtilizationPercentage: 80
+        terminationGracePeriodSeconds: 30
+        fsGroup: "1000"
+        startupPeriodSeconds: 10
+        startupFailureThreshold: 100
+        startupInitialDelaySeconds: 30
+        startupTimeoutSeconds: 5
+        livenessInitialDelaySeconds: 0
+        livenessPeriodSeconds: 10
+        livenessTimeoutSeconds: 10
+        readinessInitialDelaySeconds: 0
+        readinessFailureThreshold: 3
+        readinessTimeoutSeconds: 5
+        javaOptions: >-
+          -XshowSettings:vm -XX:+AlwaysPreTouch -XX:+DisableExplicitGC
+          -XX:+ParallelRefProcEnabled -XX:+UseStringDeduplication
+          -XX:+AlwaysActAsServerClassMachine
+          -Dhudson.slaves.NodeProvisioner.initialDelay=0
+          -XX:-OmitStackTraceInFastThrow

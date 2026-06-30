@@ -1,0 +1,26 @@
+plugins:
+# CasC items support — controller-specific plugin (cloudbees-casc-items-server is OC-only)
+- id: "cloudbees-casc-items-controller"
+- id: "cloudbees-casc-items-api"
+- id: "cloudbees-casc-items-commons"
+
+# Core pipeline
+- id: "workflow-aggregator"
+- id: "git"
+- id: "pipeline-stage-view"
+
+# CloudBees differentiators
+- id: "cloudbees-pipeline-policies"
+
+# Kubernetes ephemeral agents
+- id: "kubernetes"
+
+# SCM — GitHub Multibranch
+- id: "github-branch-source"
+
+# Credentials & secrets
+- id: "credentials-binding"
+- id: "plain-credentials"
+
+# Reporting
+- id: "junit"

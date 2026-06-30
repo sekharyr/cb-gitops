@@ -1,0 +1,48 @@
+removeStrategy:
+  rbac: "sync"
+
+roles:
+  - name: "developers"
+    filterable: "true"
+    permissions:
+    - "hudson.model.Item.Build"
+    - "hudson.model.Item.Read"
+    - "hudson.model.Item.Workspace"
+    - "hudson.model.Run.Update"
+    - "hudson.model.View.Read"
+
+  - name: "deployers"
+    filterable: "true"
+    permissions:
+    - "hudson.model.Item.Build"
+    - "hudson.model.Item.Read"
+    - "hudson.model.Run.Update"
+    - "hudson.model.View.Read"
+
+  - name: "admins"
+    filterable: "true"
+    permissions:
+    - "hudson.model.Hudson.Administer"
+
+groups:
+  - name: "eng-developers"
+    roles:
+    - name: "developers"
+    members:
+      users:
+      - "vj@terralogic.com"
+      - "sunil@terralogic.com"
+
+  - name: "eng-deployers"
+    roles:
+    - name: "deployers"
+    members:
+      users:
+      - "sekhar.yadavali@terralogic.com"
+
+  - name: "controller-admins"
+    roles:
+    - name: "admins"
+    members:
+      users:
+      - "sekhar.yadavali@terralogic.com"

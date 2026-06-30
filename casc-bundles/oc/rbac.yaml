@@ -1,0 +1,48 @@
+removeStrategy:
+  rbac: "sync"
+
+roles:
+
+  - name: "oc-admins"
+    filterable: "true"
+    permissions:
+    - "hudson.model.Hudson.Administer"
+
+  - name: "oc-operators"
+    filterable: "true"
+    permissions:
+    - "hudson.model.Item.Read"
+    - "hudson.model.Item.Create"
+    - "hudson.model.Item.Configure"
+    - "hudson.model.Item.Delete"
+    - "hudson.model.View.Read"
+
+  - name: "oc-viewers"
+    filterable: "true"
+    permissions:
+    - "hudson.model.Item.Read"
+    - "hudson.model.View.Read"
+
+groups:
+
+  - name: "platform-admins"
+    roles:
+    - name: "oc-admins"
+    members:
+      users:
+      - "sekhar.yadavali@terralogic.com"
+
+  - name: "platform-operators"
+    roles:
+    - name: "oc-operators"
+    members:
+      users:
+      - "sekhar.yadavali@terralogic.com"
+
+  - name: "platform-viewers"
+    roles:
+    - name: "oc-viewers"
+    members:
+      users:
+      - "vj@terralogic.com"
+      - "sunil@terralogic.com"

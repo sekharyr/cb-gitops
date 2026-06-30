@@ -1,0 +1,12 @@
+apiVersion: "2"
+id: "cjoc"
+description: "Operations Center CasC Bundle"
+version: "25"
+plugins:
+- "plugins.yaml"
+jcasc:
+- "jenkins.yaml"
+items:
+- "items.yaml"
+rbac:
+- "rbac.yaml"
